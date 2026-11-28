@@ -1,4 +1,5 @@
 # ITPE3200-HMJT
+Subapp 1 for ITPE3200, group HMJT.
 
 ## Project Overview
 
@@ -111,7 +112,7 @@ After cloning the repository on a new computer, the project dependencies and bot
 Clone the repository:
 
 ```bash
-git clone <REPOSITORY-URL>
+git clone https://github.com/havare0207/ITPE3200-HMJTSub1.git
 cd ITPE3200-HMJT
 ```
 
