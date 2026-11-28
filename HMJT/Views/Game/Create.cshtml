@@ -35,7 +35,7 @@
     <div class="form-group mb-3">
 
         <!-- asp-for connects the label to the generated input ID. -->
-        <label asp-for="Name" class="form-label"></label>
+        <label asp-for="Name" class="form-label">Game Name</label>
 
         <!-- The visible asterisk shows that the field is required.
              It is hidden from screen readers because the hidden text below
@@ -46,7 +46,9 @@
         <!-- Input for the custom game name. -->
         <input asp-for="Name"
                class="form-control"
-               aria-required="true" />
+               aria-required="true"
+               placeholder="Enter game name" />
+               
 
         <!-- Displays validation errors for the Name field. -->
         <span asp-validation-for="Name"
