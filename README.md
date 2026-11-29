@@ -11,7 +11,7 @@ Main features include:
 
 - Interactive local multiplayer gameplay for 2–6 players
 - Dice-based board movement
-- Six coding and game-related categories
+- Six coding and game-related categories (Java, JavaScript, HTML/CSS, Python, Game History, C#)
 - Standard and Custom Game modes
 - Difficulty selection
 - Wedge collection and final-question gameplay
@@ -78,7 +78,6 @@ The following software should be installed before running the project:
 
 - .NET SDK 10.0.400
 - Node.js v24.13.1
-- Git
 - Entity Framework Core command-line tools
 - A modern web browser
 
@@ -107,6 +106,7 @@ There is normally no need to manually reinstall individual NuGet packages after 
 
 ## Quick Start After Cloning
 
+Cloning the Repository on GitHub is not required, but the repository is public and can be accessed by the examiner for convenience.
 After cloning the repository on a new computer, the project dependencies and both databases should be prepared before running the application.
 
 Clone the repository:
