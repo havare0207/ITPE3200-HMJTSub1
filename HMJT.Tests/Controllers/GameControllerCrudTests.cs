@@ -6,6 +6,12 @@ using NSubstitute;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using NSubstitute.ExceptionExtensions;
+
 
 namespace HMJT.Tests.Controllers;
 
@@ -17,7 +23,7 @@ public class GameControllerCrudTests
     {
         var store = Substitute.For<IUserStore<ApplicationUser>>();
         var userManager = Substitute.For<UserManager<ApplicationUser>>(
-            store, null, null, null, null, null, null, null, null);
+        store, null!, null!, null!, null!, null!, null!, null!, null!);
         userManager.GetUserId(Arg.Any<ClaimsPrincipal>()).Returns(Alice);
  
         var controller = new GameController(
