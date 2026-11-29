@@ -6,6 +6,11 @@ using NSubstitute;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using NSubstitute.ExceptionExtensions;
 
 namespace HMJT.Tests.Controllers;
 
@@ -47,7 +52,8 @@ public class GameControllerCrudTests
  
         // Assert
         var redirect = Assert.IsType<RedirectToActionResult>(result);
-        Assert.Equal(nameof(GameController.Index), redirect.ActionName);
+        Assert.Equal("Create", redirect.ActionName);
+        Assert.Equal("Question", redirect.ControllerName);
         await repo.Received(1).Create(Arg.Is<Game>(g =>
             g.Name == "New game" && g.OwnerUserId == Alice));
     }

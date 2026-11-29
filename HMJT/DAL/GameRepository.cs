@@ -85,18 +85,50 @@ public class GameRepository : IGameRepository
         return true;
     }
 
-        public async Task SetPresetQuestion(int gameId, IEnumerable<int> presetQuestionIds)
+    // Returns all available preset questions for selection.
+    public async Task<IEnumerable<PresetQuestion>>
+        GetAllPresetQuestions()
     {
-        var game = await _db.Games.Include(g => g.PresetQuestions).FirstOrDefaultAsync(g => g.GameId == gameId);
-        if (game == null) return;
+        return await _db.PresetQuestion
+            .AsNoTracking()
+            .OrderBy(question => question.Category)
+            .ThenBy(question => question.Difficulty)
+            .ThenBy(question => question.PresetQuestionId)
+            .ToListAsync();
+    }
 
-        var selected = await _db.PresetQuestion.Where(pq => presetQuestionIds.Contains(pq.PresetQuestionId)).ToListAsync();
+    // Updates the links between a game and its preset questions.
+    // The caller must verify game ownership before calling this method.
+    public async Task SetPresetQuestion(
+        int gameId,
+        IEnumerable<int> presetQuestionIds)
+    {
+        var game = await _db.Games
+            .Include(g => g.PresetQuestions)
+            .FirstOrDefaultAsync(g => g.GameId == gameId);
+
+        if (game == null)
+        {
+            return;
+        }
+
+        var selectedIds = presetQuestionIds
+            .Distinct()
+            .ToList();
+
+        var selectedQuestions = await _db.PresetQuestion
+            .Where(question =>
+                selectedIds.Contains(question.PresetQuestionId))
+            .ToListAsync();
+
+        // Replace the existing links without deleting preset questions.
         game.PresetQuestions.Clear();
-        foreach (var pq in selected)
-    {
-        game.PresetQuestions.Add(pq);
 
-    }   
-        await _db.SaveChangesAsync(); 
-}
+        foreach (var question in selectedQuestions)
+        {
+            game.PresetQuestions.Add(question);
+        }
+
+        await _db.SaveChangesAsync();
+    }
 }

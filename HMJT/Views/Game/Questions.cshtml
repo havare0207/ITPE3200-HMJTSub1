@@ -21,6 +21,17 @@
         Add Question
     </a>
 
+    <!-- Opens the page for selecting preset questions to include in this custom game.
+         The GameId is included so the selected preset questions are connected
+         to the correct custom game. -->
+
+    <a asp-controller="Game"
+    asp-action="SelectPresetQuestions"
+    asp-route-id="@Model.GameId"
+    class="btn btn-outline-primary">
+        Select Preset Questions
+    </a>
+
     <!-- Returns to the user's custom game list. -->
     <a asp-controller="Game"
        asp-action="Index"
@@ -29,6 +40,7 @@
     </a>
 </div>
 
+<h2>Custom Questions</h2>
 <!-- Check whether the current game contains any questions. -->
 @if (Model.Questions.Any())
 {
@@ -107,10 +119,10 @@ else
          contain any questions. -->
     <div class="text-center py-4">
 
-        <strong>No questions yet</strong>
+        <strong>No custom questions yet</strong>
 
         <p class="text-muted mb-3">
-            This game does not have any questions yet.
+            This game does not have any user-created questions yet.
         </p>
 
         <!-- Gives the user a direct next action instead of
@@ -123,4 +135,46 @@ else
         </a>
 
     </div>
-}
+
+    }
+
+    <h2 class="mt-4">Linked Preset Questions</h2>
+
+    @if (Model.PresetQuestions.Any())
+    {
+        <div class="table-responsive">
+            <table class="table">
+
+                <caption class="visually-hidden">
+                    Preset questions linked to @Model.GameName
+                </caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Question</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Difficulty</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var question in Model.PresetQuestions)
+                    {
+                        <tr>
+                            <td>@question.QuestionText</td>
+                            <td>@question.Category</td>
+                            <td>@question.Difficulty</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted">
+            No preset questions have been linked to this game.
+        </p>
+    }
+

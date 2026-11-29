@@ -1,0 +1,15 @@
+[35mHMJT/DAL/GameDbContext.cs[m[36m:[m[32m24[m[36m:[m            .UsingEntity(j => j.ToTable("[1;31mGamePresetQuestions[m"));
+[35mHMJT/Migrations/20261021171642_AddNotesAndGamePresetQuestions.Designer.cs[m[36m:[m[32m14[m[36m:[m    [Migration("20261021171642_AddNotesAnd[1;31mGamePresetQuestions[m")]
+[35mHMJT/Migrations/20261021171642_AddNotesAndGamePresetQuestions.Designer.cs[m[36m:[m[32m15[m[36m:[m    partial class AddNotesAnd[1;31mGamePresetQuestions[m
+[35mHMJT/Migrations/20261021171642_AddNotesAndGamePresetQuestions.Designer.cs[m[36m:[m[32m35[m[36m:[m                    b.ToTable("[1;31mGamePresetQuestions[m", (string)null);
+[35mHMJT/Migrations/20261021171642_AddNotesAndGamePresetQuestions.cs[m[36m:[m[32m9[m[36m:[m    public partial class AddNotesAnd[1;31mGamePresetQuestions[m : Migration
+[35mHMJT/Migrations/20261021171642_AddNotesAndGamePresetQuestions.cs[m[36m:[m[32m15[m[36m:[m                name: "[1;31mGamePresetQuestions[m",
+[35mHMJT/Migrations/20261021171642_AddNotesAndGamePresetQuestions.cs[m[36m:[m[32m23[m[36m:[m                    table.PrimaryKey("PK_[1;31mGamePresetQuestions[m", x => new { x.GamesGameId, x.PresetQuestionsPresetQuestionId });
+[35mHMJT/Migrations/20261021171642_AddNotesAndGamePresetQuestions.cs[m[36m:[m[32m25[m[36m:[m                        name: "FK_[1;31mGamePresetQuestions[m_Games_GamesGameId",
+[35mHMJT/Migrations/20261021171642_AddNotesAndGamePresetQuestions.cs[m[36m:[m[32m31[m[36m:[m                        name: "FK_[1;31mGamePresetQuestions[m_PresetQuestion_PresetQuestionsPresetQuestionId",
+[35mHMJT/Migrations/20261021171642_AddNotesAndGamePresetQuestions.cs[m[36m:[m[32m54[m[36m:[m                name: "IX_[1;31mGamePresetQuestions[m_PresetQuestionsPresetQuestionId",
+[35mHMJT/Migrations/20261021171642_AddNotesAndGamePresetQuestions.cs[m[36m:[m[32m55[m[36m:[m                table: "[1;31mGamePresetQuestions[m",
+[35mHMJT/Migrations/20261021171642_AddNotesAndGamePresetQuestions.cs[m[36m:[m[32m63[m[36m:[m                name: "[1;31mGamePresetQuestions[m");
+[35mHMJT/Migrations/20261023152221_AddGameOwner.Designer.cs[m[36m:[m[32m35[m[36m:[m                    b.ToTable("[1;31mGamePresetQuestions[m", (string)null);
+[35mHMJT/Migrations/20261023172528_AddTimesPlayedToGame.Designer.cs[m[36m:[m[32m35[m[36m:[m                    b.ToTable("[1;31mGamePresetQuestions[m", (string)null);
+[35mHMJT/Migrations/GameDbContextModelSnapshot.cs[m[36m:[m[32m32[m[36m:[m                    b.ToTable("[1;31mGamePresetQuestions[m", (string)null);

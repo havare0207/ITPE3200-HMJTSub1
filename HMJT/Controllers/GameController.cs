@@ -123,7 +123,49 @@ public class GameController : Controller
                     QuestionText = question.QuestionText,
                     Category = question.Category,
                     Difficulty = question.Difficulty
-                }).ToList()
+                    }).ToList(),
+
+                    PresetQuestions = game.PresetQuestions
+                        .Select(ToPresetQuestionViewModel)
+                        .ToList()
+        };
+
+        return View(vm);
+    }
+
+    // Displays the available preset questions for an owned game.
+    [HttpGet]
+    public async Task<IActionResult> SelectPresetQuestions(int id)
+    {
+        string? userId = _userManager.GetUserId(User);
+
+        if (userId == null)
+        {
+            return Challenge();
+        }
+
+        var game = await _gameRepository.GetByIdForUser(id, userId);
+
+        if (game == null)
+        {
+            return NotFound();
+        }
+
+        var availableQuestions =
+            await _gameRepository.GetAllPresetQuestions();
+
+        var vm = new PresetQuestionSelectionViewModel
+        {
+            GameId = game.GameId,
+            GameName = game.Name,
+
+            SelectedPresetQuestionIds = game.PresetQuestions
+                .Select(question => question.PresetQuestionId)
+                .ToList(),
+
+            AvailableQuestions = availableQuestions
+                .Select(ToPresetQuestionViewModel)
+                .ToList()
         };
 
         return View(vm);
@@ -135,6 +177,61 @@ public class GameController : Controller
     {
         // Supply an empty ViewModel to the Create view.
         return View(new GameViewModel());
+    }
+
+    // Saves the selected preset-question links for an owned game.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SelectPresetQuestions(
+        int gameId,
+        List<int>? selectedPresetQuestionIds)
+    {
+        string? userId = _userManager.GetUserId(User);
+
+        if (userId == null)
+        {
+            return Challenge();
+        }
+
+        // Verify ownership before changing any relationships.
+        var game = await _gameRepository.GetByIdForUser(
+            gameId,
+            userId);
+
+        if (game == null)
+        {
+            return NotFound();
+        }
+
+        var selectedIds = (selectedPresetQuestionIds ?? new List<int>())
+            .Distinct()
+            .ToList();
+
+        var availableQuestions =
+            (await _gameRepository.GetAllPresetQuestions()).ToList();
+
+        var validIds = availableQuestions
+            .Select(question => question.PresetQuestionId)
+            .ToHashSet();
+
+        // Reject invalid input and unknown preset-question IDs.
+        if (!ModelState.IsValid ||
+            selectedIds.Any(id => !validIds.Contains(id)))
+        {
+            return BadRequest("Invalid preset question selection.");
+        }
+
+        await _gameRepository.SetPresetQuestion(
+            gameId,
+            selectedIds);
+
+        _logger.LogInformation(
+            "Preset questions updated for game {GameId}.",
+            gameId);
+
+        return RedirectToAction(
+            nameof(Questions),
+            new { id = gameId });
     }
 
     // POST: /Game/Create
@@ -370,4 +467,18 @@ public class GameController : Controller
             TimesPlayed = game.TimesPlayed
         };
     }
+
+    // Converts a preset question into a display-only ViewModel.
+    private static PresetQuestionItemViewModel ToPresetQuestionViewModel(
+        PresetQuestion question)
+    {
+        return new PresetQuestionItemViewModel
+        {
+            PresetQuestionId = question.PresetQuestionId,
+            QuestionText = question.QuestionText,
+            Category = question.Category,
+            Difficulty = question.Difficulty
+        };
+    }
+
 }
