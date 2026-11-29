@@ -96,41 +96,18 @@ If the Entity Framework command-line tool is needed but not installed:
 dotnet tool install --global dotnet-ef
 ```
 
-Project dependencies are defined in the project files and should normally be restored with:
-
-```bash
-dotnet restore
-```
-
-There is normally no need to manually reinstall individual NuGet packages after cloning the repository.
 
 ---
 
-## Quick Start After Cloning
-
-Cloning the repository on GitHub is not required, but the repository is public and can be accessed by the examiner for convenience.
-
-After cloning the repository on a new computer, restore the project dependencies, build the application and run it.
-
-Both database contexts, `GameDbContext` and `AuthDbContext`, are automatically initialized and updated through Entity Framework Core migrations when the application starts.
-
-Clone the repository:
+## Quick Start 
 
 ```bash
-git clone https://github.com/havare0207/ITPE3200-HMJTSub1.git ITPE3200-HMJT
-cd ITPE3200-HMJT
-```
 
-From the repository root, run:
+dotnet build ./HMJT/CodePursuit.csproj
 
-```bash
-dotnet restore
+dotnet test ./HMJT.Tests/HMJT.Tests.csproj
 
-dotnet build .\HMJT\CodePursuit.csproj
-
-dotnet test .\HMJT.Tests\HMJT.Tests.csproj
-
-dotnet run --project .\HMJT\CodePursuit.csproj
+dotnet run --project ./HMJT/CodePursuit.csproj
 ```
 
 No manual database migration commands are required for normal setup. The application handles database initialization and applies pending migrations when it starts.
@@ -191,33 +168,6 @@ No manual database migration is required when setting up a fresh copy of the pro
 
 For development and troubleshooting, Entity Framework Core commands can still be used to inspect migrations or manually update a database.
 
-### Inspect GameDbContext migrations
-
-List the available game database migrations:
-
-```bash
-dotnet ef migrations list --context GameDbContext --project .\HMJT\CodePursuit.csproj
-```
-
-Manually update the game database if needed:
-
-```bash
-dotnet ef database update --context GameDbContext --project .\HMJT\CodePursuit.csproj
-```
-
-### Inspect AuthDbContext migrations
-
-List the available authentication database migrations:
-
-```bash
-dotnet ef migrations list --context AuthDbContext --project .\HMJT\CodePursuit.csproj
-```
-
-Manually update the authentication database if needed:
-
-```bash
-dotnet ef database update --context AuthDbContext --project .\HMJT\CodePursuit.csproj
-```
 
 ### Common database errors
 
@@ -244,7 +194,7 @@ Developers should normally **apply existing migrations** rather than create new 
 From the repository root:
 
 ```bash
-dotnet run --project .\HMJT\CodePursuit.csproj
+dotnet run --project ./HMJT/CodePursuit.csproj
 ```
 
 The terminal will display a local address similar to:
@@ -583,7 +533,7 @@ Automated tests are written with xUnit.
 Run all tests from the repository root:
 
 ```bash
-dotnet test .\HMJT.Tests\HMJT.Tests.csproj
+dotnet test ./HMJT.Tests/HMJT.Tests.csproj
 ```
 
 At the latest verification:
@@ -633,13 +583,13 @@ The application dependencies can be checked for known vulnerabilities using the 
 Check the main application:
 
 ```bash
-dotnet list .\HMJT\CodePursuit.csproj package --vulnerable --include-transitive
+dotnet list ./HMJT/CodePursuit.csproj package --vulnerable --include-transitive
 ```
 
 Check the test project:
 
 ```bash
-dotnet list .\HMJT.Tests\HMJT.Tests.csproj package --vulnerable --include-transitive
+dotnet list ./HMJT.Tests/HMJT.Tests.csproj package --vulnerable --include-transitive
 ```
 
 At the latest verification, both projects reported:
@@ -659,19 +609,19 @@ The project can be formatted using the built-in .NET formatter.
 Format the main project:
 
 ```bash
-dotnet format .\HMJT\CodePursuit.csproj
+dotnet format ./HMJT/CodePursuit.csproj
 ```
 
 Format the test project:
 
 ```bash
-dotnet format .\HMJT.Tests\HMJT.Tests.csproj
+dotnet format ./HMJT.Tests/HMJT.Tests.csproj
 ```
 
 After formatting, run the tests again:
 
 ```bash
-dotnet test .\HMJT.Tests\HMJT.Tests.csproj
+dotnet test ./HMJT.Tests/HMJT.Tests.csproj
 ```
 
 Formatting should not change application behavior.
@@ -712,13 +662,12 @@ Before creating or merging a pull request:
 A useful final verification from the repository root is:
 
 ```bash
-dotnet restore
 
-dotnet build .\HMJT\CodePursuit.csproj
+dotnet build ./HMJT/CodePursuit.csproj
 
-dotnet test .\HMJT.Tests\HMJT.Tests.csproj
+dotnet test ./HMJT.Tests/HMJT.Tests.csproj
 
-dotnet run --project .\HMJT\CodePursuit.csproj
+dotnet run --project ./HMJT/CodePursuit.csproj
 ```
 
 Starting the application also triggers automatic database initialization and applies pending migrations for both database contexts.
@@ -762,13 +711,12 @@ For the fastest setup, follow the **Quick Start After Cloning** section near the
 The expected examiner workflow is:
 
 ```bash
-dotnet restore
 
-dotnet build .\HMJT\CodePursuit.csproj
+dotnet build ./HMJT/CodePursuit.csproj
 
-dotnet test .\HMJT.Tests\HMJT.Tests.csproj
+dotnet test ./HMJT.Tests/HMJT.Tests.csproj
 
-dotnet run --project .\HMJT\CodePursuit.csproj
+dotnet run --project ./HMJT/CodePursuit.csproj
 ```
 
 Both databases are initialized and updated automatically when the application starts. No manual database migration commands are required for normal setup.
