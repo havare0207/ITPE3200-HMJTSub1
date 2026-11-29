@@ -29,5 +29,8 @@ public interface IGameRepository
         int id,
         string userId);
 
+    // Returns the available preset questions.
+    Task<IEnumerable<PresetQuestion>> GetAllPresetQuestions();
+
     Task SetPresetQuestion(int gameId, IEnumerable<int> presetQuestionIds);
 }

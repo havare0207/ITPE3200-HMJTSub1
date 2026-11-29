@@ -1,0 +1,77 @@
+@model HMJT.ViewModels.PresetQuestionSelectionViewModel
+
+@{
+    ViewData["Title"] = "Select Preset Questions";
+}
+
+<h1>@Model.GameName - Preset Questions</h1>
+
+<p>
+    Select the preset questions you want to include in this custom game.
+    The same preset questions can be used in multiple games.
+</p>
+
+<form asp-controller="Game"
+      asp-action="SelectPresetQuestions"
+      method="post">
+
+    <input type="hidden" name="gameId" value="@Model.GameId" />
+
+    <fieldset>
+        <legend>Available Preset Questions</legend>
+
+        <div class="table-responsive">
+            <table class="table table-striped">
+
+                <caption class="visually-hidden">
+                    Available preset questions for @Model.GameName
+                </caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Select</th>
+                        <th scope="col">Question</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Difficulty</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var question in Model.AvailableQuestions)
+                    {
+                        <tr>
+                            <td>
+                                <input type="checkbox"
+                                       class="form-check-input"
+                                       name="selectedPresetQuestionIds"
+                                       value="@question.PresetQuestionId"
+                                       checked="@Model.SelectedPresetQuestionIds.Contains(question.PresetQuestionId)"
+                                       aria-label="Select question: @question.QuestionText" />
+                            </td>
+
+                            <td>@question.QuestionText</td>
+                            <td>@question.Category</td>
+                            <td>@question.Difficulty</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </fieldset>
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+
+        <button type="submit" class="btn btn-primary">
+            Save Selection
+        </button>
+
+        <a asp-controller="Game"
+           asp-action="Questions"
+           asp-route-id="@Model.GameId"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </div>
+</form>

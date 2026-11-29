@@ -427,10 +427,32 @@ public class GameplayController : Controller
                 return RedirectToAction(nameof(Play));
             }
 
-            // Do not allow gameplay when the
-            // custom game contains no questions.
-            if (customGame.Questions == null ||
-                customGame.Questions.Count == 0)
+            // Combine user-created questions with linked preset questions.
+            List<Question> combinedQuestions = customGame.Questions
+                .Concat(
+                    customGame.PresetQuestions.Select(preset =>
+                        new Question
+                        {
+                            // Negative IDs distinguish preset questions from
+                            // user-created database questions during gameplay.
+                            QuestionId = -preset.PresetQuestionId,
+
+                            GameId = customGame.GameId,
+                            Category = preset.Category,
+                            QuestionText = preset.QuestionText,
+                            Difficulty = preset.Difficulty,
+
+                            AnswerA = preset.AnswerA,
+                            AnswerB = preset.AnswerB,
+                            AnswerC = preset.AnswerC,
+                            AnswerD = preset.AnswerD,
+
+                            CorrectAnswer = preset.CorrectAnswer
+                        }))
+                .ToList();
+
+            // Do not allow gameplay when the combined question list is empty.
+            if (combinedQuestions.Count == 0)
             {
                 _gameStateService.Message =
                     $"'{customGame.Name}' does not contain any questions. " +
@@ -458,7 +480,7 @@ public class GameplayController : Controller
             List<string> missingCategories =
                 requiredCategories
                     .Where(category =>
-                        !customGame.Questions.Any(question =>
+                        !combinedQuestions.Any(question =>
                             question.Category == category &&
                             question.Difficulty == difficulty))
                     .ToList();
@@ -488,7 +510,7 @@ public class GameplayController : Controller
                 customGame.GameId;
 
             _gameStateService.CustomQuestions =
-                customGame.Questions.ToList();
+                combinedQuestions;
 
             customGame.TimesPlayed++;
 

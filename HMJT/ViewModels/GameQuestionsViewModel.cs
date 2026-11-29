@@ -14,4 +14,8 @@ public class GameQuestionsViewModel
     // Contains the questions associated with this game.
     // Reuses the existing QuestionViewModel.
     public List<QuestionViewModel> Questions { get; set; } = new();
+
+    // Contains the preset questions linked to this game.
+    public List<PresetQuestionItemViewModel> PresetQuestions
+        { get; set; } = new();
 }
