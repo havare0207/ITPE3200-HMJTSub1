@@ -1,5 +1,6 @@
 using HMJT.Models;
 using Microsoft.EntityFrameworkCore;
+
 namespace HMJT.DAL;
 
 public class NotesRepository : INotesRepository
@@ -11,14 +12,19 @@ public class NotesRepository : INotesRepository
         _db = db;
     }
 
-    public async Task<IEnumerable<Note>> GetAll()
+    public async Task<IEnumerable<Note>> GetAll(string ownerUserId)
     {
-        return await _db.Set<Note>().ToListAsync();
+        return await _db.Set<Note>()
+            .Where(n => n.OwnerUserId == ownerUserId)
+            .ToListAsync();
     }
 
-    public async Task<Note?> GetNoteById(int id)
+    public async Task<Note?> GetNoteById(int id, string ownerUserId)
     {
-        return await _db.Set<Note>().FindAsync(id);
+        return await _db.Set<Note>()
+            .FirstOrDefaultAsync(n =>
+                n.NoteId == id &&
+                n.OwnerUserId == ownerUserId);
     }
 
     public async Task Create(Note note)
@@ -27,19 +33,31 @@ public class NotesRepository : INotesRepository
         await _db.SaveChangesAsync();
     }
 
-    public async Task Update(Note note)
+    public async Task<bool> Update(Note note, string ownerUserId)
     {
-        _db.Entry(note).State = EntityState.Modified;
+        var existingNote = await GetNoteById(note.NoteId, ownerUserId);
+
+        if (existingNote == null)
+        {
+            return false;
+        }
+
+        existingNote.Title = note.Title;
+        existingNote.Content = note.Content;
+
         await _db.SaveChangesAsync();
+        return true;
     }
 
-    public async Task<bool> Delete(int id)
+    public async Task<bool> Delete(int id, string ownerUserId)
     {
-        var note = await _db.Set<Note>().FindAsync(id);
+        var note = await GetNoteById(id, ownerUserId);
+
         if (note == null)
         {
             return false;
         }
+
         _db.Set<Note>().Remove(note);
         await _db.SaveChangesAsync();
         return true;

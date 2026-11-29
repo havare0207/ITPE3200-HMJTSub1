@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using HMJT.DAL;
 using HMJT.Models;
 using HMJT.ViewModels;
@@ -26,12 +27,19 @@ public class NotesController : Controller
         _logger = logger ?? NullLogger<NotesController>.Instance;
     }
 
-    // READ - Display all notes, newest first
+    // READ - Display the user's own notes, newest first
     public async Task<IActionResult> Index()
     {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
         try
         {
-            var notes = await _notesRepository.GetAll();
+            var notes = await _notesRepository.GetAll(userId);
 
             var viewModel = new NoteIndexViewModel
             {
@@ -59,12 +67,19 @@ public class NotesController : Controller
     }
 
     // CREATE - Save a new note
-    // Bind only accepts Title and Content, so the browser cannot
-    // set NoteId or CreatedAt (over-posting protection).
+    // Bind only accepts Title and Content.
+    // Ownership is assigned on the server.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Title,Content")] NoteViewModel viewModel)
     {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
         if (!ModelState.IsValid)
         {
             _logger.LogWarning("Creating a note failed validation");
@@ -75,7 +90,8 @@ public class NotesController : Controller
         {
             Title = viewModel.Title,
             Content = viewModel.Content,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            OwnerUserId = userId
         };
 
         try
@@ -97,9 +113,16 @@ public class NotesController : Controller
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
         try
         {
-            var note = await _notesRepository.GetNoteById(id);
+            var note = await _notesRepository.GetNoteById(id, userId);
 
             if (note == null)
             {
@@ -122,6 +145,13 @@ public class NotesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, NoteViewModel viewModel)
     {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
         if (id != viewModel.NoteId)
         {
             _logger.LogWarning(
@@ -129,15 +159,9 @@ public class NotesController : Controller
             return BadRequest();
         }
 
-        if (!ModelState.IsValid)
-        {
-            _logger.LogWarning("Editing note {NoteId} failed validation", id);
-            return View(viewModel);
-        }
-
         try
         {
-            var existingNote = await _notesRepository.GetNoteById(id);
+            var existingNote = await _notesRepository.GetNoteById(id, userId);
 
             if (existingNote == null)
             {
@@ -145,11 +169,25 @@ public class NotesController : Controller
                 return NotFound();
             }
 
-            // Only Title and Content are changed. CreatedAt is kept.
+            if (!ModelState.IsValid)
+            {
+                _logger.LogWarning("Editing note {NoteId} failed validation", id);
+                return View(viewModel);
+            }
+
+            // Only Title and Content are changed.
+            // CreatedAt and OwnerUserId are preserved.
             existingNote.Title = viewModel.Title;
             existingNote.Content = viewModel.Content;
 
-            await _notesRepository.Update(existingNote);
+            var updated = await _notesRepository.Update(existingNote, userId);
+
+            if (!updated)
+            {
+                _logger.LogWarning("Note {NoteId} could not be updated", id);
+                return NotFound();
+            }
+
             _logger.LogInformation("Note {NoteId} was updated", id);
 
             return RedirectToAction(nameof(Index));
@@ -167,9 +205,16 @@ public class NotesController : Controller
     [HttpGet]
     public async Task<IActionResult> Delete(int id)
     {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
         try
         {
-            var note = await _notesRepository.GetNoteById(id);
+            var note = await _notesRepository.GetNoteById(id, userId);
 
             if (note == null)
             {
@@ -192,9 +237,16 @@ public class NotesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int noteId)
     {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
         try
         {
-            var deleted = await _notesRepository.Delete(noteId);
+            var deleted = await _notesRepository.Delete(noteId, userId);
 
             if (!deleted)
             {
