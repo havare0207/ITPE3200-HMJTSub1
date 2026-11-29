@@ -1,4 +1,5 @@
 # ITPE3200-HMJT
+
 Subapp 1 for ITPE3200, group HMJT.
 
 ## Project Overview
@@ -78,8 +79,9 @@ The following software should be installed before running the project:
 
 - .NET SDK 10.0.400
 - Node.js v24.13.1
-- Entity Framework Core command-line tools
 - A modern web browser
+
+The Entity Framework Core command-line tools (`dotnet-ef`) are optional for normal application startup. They are useful for development tasks such as inspecting migrations or manually updating databases.
 
 Check installed versions with:
 
@@ -88,13 +90,13 @@ dotnet --version
 node --version
 ```
 
-If the Entity Framework command-line tool is not installed:
+If the Entity Framework command-line tool is needed but not installed:
 
 ```bash
 dotnet tool install --global dotnet-ef
 ```
 
-Project dependencies are already defined in the project files and should normally be restored with:
+Project dependencies are defined in the project files and should normally be restored with:
 
 ```bash
 dotnet restore
@@ -106,13 +108,16 @@ There is normally no need to manually reinstall individual NuGet packages after 
 
 ## Quick Start After Cloning
 
-Cloning the Repository on GitHub is not required, but the repository is public and can be accessed by the examiner for convenience.
-After cloning the repository on a new computer, the project dependencies and both databases should be prepared before running the application.
+Cloning the repository on GitHub is not required, but the repository is public and can be accessed by the examiner for convenience.
+
+After cloning the repository on a new computer, restore the project dependencies, build the application and run it.
+
+Both database contexts, `GameDbContext` and `AuthDbContext`, are automatically initialized and updated through Entity Framework Core migrations when the application starts.
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/havare0207/ITPE3200-HMJTSub1.git
+git clone https://github.com/havare0207/ITPE3200-HMJTSub1.git ITPE3200-HMJT
 cd ITPE3200-HMJT
 ```
 
@@ -121,10 +126,6 @@ From the repository root, run:
 ```bash
 dotnet restore
 
-dotnet ef database update --context GameDbContext --project .\HMJT\CodePursuit.csproj
-
-dotnet ef database update --context AuthDbContext --project .\HMJT\CodePursuit.csproj
-
 dotnet build .\HMJT\CodePursuit.csproj
 
 dotnet test .\HMJT.Tests\HMJT.Tests.csproj
@@ -132,24 +133,17 @@ dotnet test .\HMJT.Tests\HMJT.Tests.csproj
 dotnet run --project .\HMJT\CodePursuit.csproj
 ```
 
-If `dotnet ef` is not available:
+No manual database migration commands are required for normal setup. The application handles database initialization and applies pending migrations when it starts.
 
-```bash
-dotnet tool install --global dotnet-ef
-```
-
-Then run the two database update commands again.
-
-The database update steps are especially important after a fresh clone. Features such as **Explore Questions**, **My Games**, **Manage Questions**, **Notes**, user registration and login depend on the required database tables being available.
-
-
-IMPORTANT: If the browser does not trust the local HTTPS development certificate, run:
+If the browser does not trust the local HTTPS development certificate, run:
 
 ```bash
 dotnet dev-certs https --trust
 ```
 
-Then run the database update commands again if needed.
+Then restart the application.
+
+Both database contexts must finish initialization before database-dependent functionality is used. Features such as Explore Questions, My Games, Manage Questions, Notes, user registration and login depend on the relevant database being available.
 
 ---
 
@@ -189,33 +183,45 @@ Passwords are never stored as plain text. ASP.NET Core Identity stores and verif
 
 ## Database Setup and Common Errors
 
-Because the project contains more than one `DbContext`, the context should be specified when running Entity Framework commands.
+The application uses two Entity Framework Core database contexts.
 
-List game database migrations:
+Both `GameDbContext` and `AuthDbContext` are automatically created or updated through Entity Framework Core migrations when the application starts.
+
+No manual database migration is required when setting up a fresh copy of the project or starting the application normally.
+
+For development and troubleshooting, Entity Framework Core commands can still be used to inspect migrations or manually update a database.
+
+### Inspect GameDbContext migrations
+
+List the available game database migrations:
 
 ```bash
 dotnet ef migrations list --context GameDbContext --project .\HMJT\CodePursuit.csproj
 ```
 
-Update the game database:
+Manually update the game database if needed:
 
 ```bash
 dotnet ef database update --context GameDbContext --project .\HMJT\CodePursuit.csproj
 ```
 
-List authentication database migrations:
+### Inspect AuthDbContext migrations
+
+List the available authentication database migrations:
 
 ```bash
 dotnet ef migrations list --context AuthDbContext --project .\HMJT\CodePursuit.csproj
 ```
 
-Update the authentication database:
+Manually update the authentication database if needed:
 
 ```bash
 dotnet ef database update --context AuthDbContext --project .\HMJT\CodePursuit.csproj
 ```
 
-After cloning or pulling newer changes, local database files may be behind the migrations stored in the repository.
+### Common database errors
+
+After cloning or pulling newer changes, an existing local database may be behind the migrations stored in the repository.
 
 For example:
 
@@ -223,19 +229,13 @@ For example:
 SQLite Error 1: 'no such table: Questions'
 ```
 
-This normally means the game database should be updated:
+If database tables are missing, first restart the application and check that automatic database initialization has completed.
 
-```bash
-dotnet ef database update --context GameDbContext --project .\HMJT\CodePursuit.csproj
-```
+If the problem persists, developers can inspect the migrations and manually update the relevant database using the commands above.
 
-If Identity tables such as `AspNetUsers` are missing, update the authentication database:
+If Identity tables such as `AspNetUsers` are missing, check the `AuthDbContext` initialization and migrations.
 
-```bash
-dotnet ef database update --context AuthDbContext --project .\HMJT\CodePursuit.csproj
-```
-
-Developers should normally **apply existing migrations** after cloning rather than creating new migrations unless the database model has intentionally changed.
+Developers should normally **apply existing migrations** rather than create new migrations unless the database model has intentionally changed.
 
 ---
 
@@ -250,7 +250,7 @@ dotnet run --project .\HMJT\CodePursuit.csproj
 The terminal will display a local address similar to:
 
 ```text
-http://localhost:xxxx
+https://localhost:xxxx
 ```
 
 Open the displayed address in a browser.
@@ -370,9 +370,9 @@ The normal management flow is:
 
 ```text
 My Games
-→ Manage Questions
-→ Add / Edit / Delete Questions
-→ Back to My Games
+    → Manage Questions
+    → Add / Edit / Delete Questions
+    → Back to My Games
 ```
 
 ### Custom Game Validation
@@ -396,10 +396,11 @@ This prevents gameplay from reaching a category where no custom question is avai
 
 The project includes question-related pages for browsing and managing question data.
 
-**Explore Questions** 
+**Explore Questions**
+
 The Explore Questions page allows users to browse and explore questions created for their custom games. Users must first create custom games and add questions to them before those questions become available on the Explore Questions page.
 
-The page provides multi-parameter search and content filtering, allowing users to find specific questions based on keywords, category, difficulty level, and game name. This makes it easier to navigate, manage, and discover questions across their custom games.
+The page provides multi-parameter search and content filtering, allowing users to find specific questions based on keywords, category, difficulty level and game name. This makes it easier to navigate, manage and discover questions across their custom games.
 
 Question-management functionality is also used when working with user-created custom games.
 
@@ -431,7 +432,7 @@ Users can:
 - Edit their own notes
 - Delete their own notes
 
-Notes depend on the game database and therefore require the `GameDbContext` database migrations to be applied after a fresh clone.
+Notes depend on the game database, which is automatically initialized and updated through `GameDbContext` migrations when the application starts.
 
 Because Notes are personal account functionality, users must be authenticated before accessing the protected Notes functionality.
 
@@ -683,23 +684,21 @@ Development is performed using separate Git branches.
 
 Changes are pushed to GitHub and merged into `main` through pull requests and code review.
 
-After pulling a newer version of `main`, developers should restore packages and update both databases:
+After pulling a newer version of `main`, developers should restore packages, build the project and run the tests. Both databases are automatically initialized and updated when the application starts.
+
+Update the local repository and restore dependencies:
 
 ```bash
 git pull origin main
 
 dotnet restore
-
-dotnet ef database update --context GameDbContext --project .\HMJT\CodePursuit.csproj
-
-dotnet ef database update --context AuthDbContext --project .\HMJT\CodePursuit.csproj
 ```
 
 Before creating or merging a pull request:
 
 1. Confirm the project builds successfully.
 2. Restore any newly added packages.
-3. Update both local databases to the latest migrations.
+3. Confirm that both database contexts are initialized automatically when the application starts.
 4. Run `dotnet format` if required.
 5. Run all automated tests.
 6. Review changed files with `git status` and `git diff`.
@@ -708,14 +707,12 @@ Before creating or merging a pull request:
 9. Confirm that passwords, secrets or other sensitive information have not been committed.
 10. Optionally repeat the dependency vulnerability checks.
 
-A useful final verification is:
+### Final Verification
+
+A useful final verification from the repository root is:
 
 ```bash
 dotnet restore
-
-dotnet ef database update --context GameDbContext --project .\HMJT\CodePursuit.csproj
-
-dotnet ef database update --context AuthDbContext --project .\HMJT\CodePursuit.csproj
 
 dotnet build .\HMJT\CodePursuit.csproj
 
@@ -723,6 +720,8 @@ dotnet test .\HMJT.Tests\HMJT.Tests.csproj
 
 dotnet run --project .\HMJT\CodePursuit.csproj
 ```
+
+Starting the application also triggers automatic database initialization and applies pending migrations for both database contexts.
 
 ---
 
@@ -754,11 +753,9 @@ External documentation, examples and code snippets used as inspiration should al
 
 ## Access for Examiners
 
-The submitted repository must be accessible to the examiner(s).
-
 The repository contains the application source code, database migrations, configuration, Razor Views, CSS, controllers, models, services, repositories, authentication setup and automated test project.
 
-A fresh clone should not require a specific IDE as long as the required .NET SDK, Git, Entity Framework tools and project dependencies are installed.
+A fresh clone should not require a specific IDE as long as the required .NET SDK, Git and project dependencies are installed.
 
 For the fastest setup, follow the **Quick Start After Cloning** section near the top of this README.
 
@@ -767,15 +764,13 @@ The expected examiner workflow is:
 ```bash
 dotnet restore
 
-dotnet ef database update --context GameDbContext --project .\HMJT\CodePursuit.csproj
-
-dotnet ef database update --context AuthDbContext --project .\HMJT\CodePursuit.csproj
-
 dotnet build .\HMJT\CodePursuit.csproj
 
 dotnet test .\HMJT.Tests\HMJT.Tests.csproj
 
 dotnet run --project .\HMJT\CodePursuit.csproj
 ```
+
+Both databases are initialized and updated automatically when the application starts. No manual database migration commands are required for normal setup.
 
 After the application starts, open the local address displayed in the terminal.
