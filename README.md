@@ -239,6 +239,20 @@ Developers should normally **apply existing migrations** after cloning rather th
 
 ---
 
+### Authentication Database Initialization
+
+The authentication database (`auth.db`) is managed separately through `AuthDbContext` and is **not automatically migrated when the application starts**.
+
+After cloning the repository or setting up the application on a new computer, apply the existing authentication database migrations manually from the project root:
+
+```bash
+dotnet ef database update --context AuthDbContext --project .\HMJT\CodePursuit.csproj
+```
+
+The game database (`GameDbContext`) is created or updated automatically when the application starts.
+
+Both database contexts use Entity Framework Core migrations. The authentication database command is required to ensure that the ASP.NET Core Identity tables are available for user registration and login.
+
 ## Running the Application
 
 From the repository root:
