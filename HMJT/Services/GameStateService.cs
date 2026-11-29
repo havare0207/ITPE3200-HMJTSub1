@@ -4,7 +4,7 @@ using HMJT.Models;
 // Places GameStateService in the HMJT.Services namespace.
 namespace HMJT.Services;
 
-// Stores the current game state while using the mock game flow.
+// Stores the current game state.
 // This allows the game to remember players, difficulty and the
 // current turn between different requests from the Play page.
 //

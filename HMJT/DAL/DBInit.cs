@@ -10,6 +10,10 @@ public static class DBInit // Demo 4 - Db Seeding
     public static void Seed(IApplicationBuilder app)
     {
         using var serviceScope = app.ApplicationServices.CreateScope();
+
+        AuthDbContext authContext = serviceScope.ServiceProvider.GetRequiredService<AuthDbContext>();
+        authContext.Database.Migrate();
+        
         GameDbContext context = serviceScope.ServiceProvider.GetRequiredService<GameDbContext>();
 
         context.Database.Migrate(); // Instead of EnsureCreated, because we want to keep existing user data
