@@ -22,7 +22,7 @@ public class GameControllerCrudTests
     {
         var store = Substitute.For<IUserStore<ApplicationUser>>();
         var userManager = Substitute.For<UserManager<ApplicationUser>>(
-            store, null, null, null, null, null, null, null, null);
+        store, null!, null!, null!, null!, null!, null!, null!, null!);
         userManager.GetUserId(Arg.Any<ClaimsPrincipal>()).Returns(Alice);
  
         var controller = new GameController(
